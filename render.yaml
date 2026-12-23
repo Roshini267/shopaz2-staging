@@ -1,0 +1,43 @@
+# Render Blueprint for ShopEZ / ShopA2Z Staging API (repository root: ShopA2Z_Complete_Website/)
+# DEMO mode only — zero real payments, zero paid add-ons.
+services:
+  - type: web
+    name: shopez-api-staging
+    runtime: node
+    plan: free
+    rootDir: shopa2z/server
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render injects PORT automatically (default 10000); server.js binds 0.0.0.0:PORT.
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: 7
+      - key: RESET_TOKEN_TTL_MINUTES
+        value: 30
+      - key: BCRYPT_ROUNDS
+        value: 12
+      - key: COOKIE_SECURE
+        value: true
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: PAYMENT_PROVIDER
+        value: demo
+      - key: EMAIL_PROVIDER
+        value: none
+      - key: SMS_PROVIDER
+        value: none
+      - key: WHATSAPP_PROVIDER
+        value: none
+      - key: STORAGE_DRIVER
+        value: local

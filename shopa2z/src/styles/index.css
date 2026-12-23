@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #073b2c;
+  --color-forest: #0b241c;
+  --color-gold: #f5c542;
+  --color-gold-deep: #8a6100;
+  --color-fresh: #26865c;
+  --color-leaf: #14782f;
+  --color-ivory: #f7f5ef;
+  --color-mist: #f3f4f2;
+  --color-line: #e6e8e4;
+  --color-ink: #171717;
+  --color-sub: #5f625f;
+  --color-deal: #a80f1c;
+  --color-badge: #e23237;
+  --shadow-card: 0 1px 3px rgb(11 36 28 / 0.07), 0 1px 2px rgb(11 36 28 / 0.05);
+  --shadow-lift: 0 10px 28px -8px rgb(11 36 28 / 0.2);
+  --animate-pop: pop 0.2s ease-out;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white font-sans text-[15px] text-ink antialiased; }
+  h1, h2, h3, h4 { @apply font-extrabold tracking-tight; text-wrap: balance; }
+  button, [role='button'], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  /* Let grid children shrink, so wide content scrolls inside its own box on phones. */
+  .grid > * { min-width: 0; }
+  :focus-visible { outline: 2.5px solid var(--color-gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-brand); }
+  ::selection { background: var(--color-gold); color: var(--color-forest); }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8; }
+  .card { @apply rounded-2xl border border-line bg-white shadow-card; }
+  .field { @apply w-full rounded-xl border border-[#d3d8d1] bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-[#7b807b] focus:border-fresh focus:outline-none focus:ring-3 focus:ring-fresh/20; }
+  .num { font-variant-numeric: tabular-nums; }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+  .hero-bg { background: linear-gradient(105deg, #06281f 0%, #073b2c 55%, #0d5540 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

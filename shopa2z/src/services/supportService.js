@@ -1,0 +1,86 @@
+import { adaptNotification, adaptReturn, emitLiveChange, unwrapList } from './adapters'
+import { ApiError, USE_MOCK, call, http } from './apiClient'
+import { db, newId, now } from './mockDb'
+import { createResource } from './resource'
+
+const complaintsResource = createResource('complaints', 'CMP')
+export const complaintService = {
+  list: async (params) => (USE_MOCK ? complaintsResource.list(params) : []),
+  get: async (id) => {
+    if (USE_MOCK) return complaintsResource.get(id)
+    throw new ApiError('Complaints module is not enabled on this API build yet.', 501)
+  },
+  create: async (body) => {
+    if (USE_MOCK) return complaintsResource.create({ date: now(), status: 'Open', remarks: [], images: [], ...body })
+    throw new ApiError('Complaints submission is not enabled on this API build yet.', 501)
+  },
+  addRemark: async (id, remark, status) => {
+    if (USE_MOCK) return call(() => db.update('complaints', id, (c) => ({ status: status ?? c.status, remarks: remark.text ? [...c.remarks, { ...remark, at: now() }] : c.remarks })), `/complaints/${id}/remarks`, { method: 'POST', body: { remark, status } })
+    throw new ApiError('Complaints module is not enabled on this API build yet.', 501)
+  },
+}
+
+export const RETURN_FLOW = ['Requested', 'Approved', 'Picked up', 'Refunded']
+const returnsResource = createResource('returns', 'RET')
+export const returnService = {
+  list: async (params) => {
+    if (USE_MOCK) return returnsResource.list(params)
+    const res = await http('/returns', { params })
+    return unwrapList(res).map(adaptReturn)
+  },
+  get: async (id) => {
+    if (USE_MOCK) return returnsResource.get(id)
+    const res = await http(`/returns/${id}`)
+    return adaptReturn(res.returnRequest ?? res)
+  },
+  create: async (body) => {
+    if (USE_MOCK) return returnsResource.create({ date: now(), status: 'Requested', images: [], history: [{ status: 'Requested', at: now() }], ...body })
+    const res = await http('/returns', { method: 'POST', body })
+    emitLiveChange('returns')
+    return adaptReturn(res.returnRequest ?? res)
+  },
+  setStatus: (id, status) => call(() => {
+    const r = db.update('returns', id, (x) => ({ status, history: [...x.history, { status, at: now() }] }))
+    db.insert('notifications', { id: newId('NTF'), userId: r.customerId, title: `Return ${r.id}: ${status.toLowerCase()}`, body: r.productName, to: '/returns', date: now(), read: false })
+    return r
+  }, `/returns/${id}/status`, { method: 'PATCH', body: { status } }),
+}
+
+const enquiries = createResource('enquiries', 'ENQ')
+export const enquiryService = {
+  list: async (params) => (USE_MOCK ? enquiries.list(params) : []),
+  create: async (body) => {
+    if (USE_MOCK) return enquiries.create({ date: now(), status: 'Received', ...body })
+    throw new ApiError('Enquiry and newsletter delivery requires an email provider (not enabled yet).', 501)
+  },
+  update: async (id, body) => {
+    if (USE_MOCK) return enquiries.update(id, body)
+    throw new ApiError('Enquiries module is not enabled on this API build yet.', 501)
+  },
+}
+
+const mockNotifications = createResource('notifications', 'NTF')
+export const notificationService = {
+  list: async (params) => {
+    if (USE_MOCK) return mockNotifications.list(params)
+    const res = await http('/notifications', { params })
+    return unwrapList(res).map(adaptNotification)
+  },
+  update: async (id, patch) => {
+    if (USE_MOCK) return mockNotifications.update(id, patch)
+    const res = await http(`/notifications/${id}/read`, { method: 'PATCH' })
+    emitLiveChange('notifications')
+    return adaptNotification(res.notification ?? res)
+  },
+  markAllRead: async (userId) => {
+    if (!USE_MOCK) {
+      const res = await http('/notifications/read-all', { method: 'PATCH' })
+      emitLiveChange('notifications')
+      return res
+    }
+    return call(() => {
+      db.all('notifications').filter((n) => n.userId === userId && !n.read).forEach((n) => db.update('notifications', n.id, { read: true }))
+      return { done: true }
+    }, '/notifications/read', { method: 'POST' })
+  },
+}
