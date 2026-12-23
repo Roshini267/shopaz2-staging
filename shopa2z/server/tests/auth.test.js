@@ -425,4 +425,26 @@ describe('ShopEZ Phase 3 Auth & RBAC', () => {
       .expect(201)
     assert.equal(newAdmin.body.user.role, ROLES.ADMIN)
   })
+
+  it('16. Rejects invalid email, weak password, invalid phone, missing name, invalid JWT, and prevents account enumeration', async () => {
+    // Validation matrix
+    await request(app).post('/api/v1/auth/register').send({ fullName: 'A', email: 'ok@example.com', password: 'Password123' }).expect(400)
+    await request(app).post('/api/v1/auth/register').send({ fullName: 'Valid Name', email: 'not-an-email', password: 'Password123' }).expect(400)
+    await request(app).post('/api/v1/auth/register').send({ fullName: 'Valid Name', email: 'w1@example.com', password: 'short' }).expect(400)
+    await request(app).post('/api/v1/auth/register').send({ fullName: 'Valid Name', email: 'w2@example.com', password: 'onlyletters' }).expect(400)
+    await request(app).post('/api/v1/auth/register').send({ fullName: 'Valid Name', email: 'w3@example.com', password: '12345678' }).expect(400)
+    await request(app).post('/api/v1/auth/register').send({ fullName: 'Valid Name', phone: '12345', password: 'Password123' }).expect(400)
+    await request(app).post('/api/v1/auth/register').send({ email: 'noname@example.com', password: 'Password123' }).expect(400)
+
+    // Tampered / invalid JWT signature rejected with 401
+    const badJwt = jwt.sign({ sub: '000000000000000000000001', role: ROLES.CUSTOMER, fid: 'x' }, 'wrong-signing-secret')
+    await request(app).get('/api/v1/auth/me').set('Cookie', `${env.cookie.accessName}=${badJwt}`).expect(401)
+    await request(app).get('/api/v1/auth/me').set('Cookie', `${env.cookie.accessName}=not.a.jwt`).expect(401)
+
+    // Generic identical error message for nonexistent account vs wrong password (no account enumeration)
+    await request(app).post('/api/v1/auth/register').send({ fullName: 'Enum User', email: 'enum@example.com', password: 'Password123' }).expect(201)
+    const missingRes = await request(app).post('/api/v1/auth/login').send({ identifier: 'nobody@example.com', password: 'Password123' }).expect(401)
+    const wrongRes = await request(app).post('/api/v1/auth/login').send({ identifier: 'enum@example.com', password: 'WrongPassword1' }).expect(401)
+    assert.equal(missingRes.body.message, wrongRes.body.message)
+  })
 })

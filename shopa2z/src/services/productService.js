@@ -24,9 +24,54 @@ export const productService = {
   listLive: (params) => productService.list({ ...params, ...(USE_MOCK ? { status: 'Live' } : {}) }),
   create: async (body) => {
     if (USE_MOCK) return resource.create({ rating: 0, reviews: 0, createdAt: now(), ...body })
-    const res = await http('/products', { method: 'POST', body })
+    let categoryId = body.category
+    if (typeof categoryId === 'string' && !/^[0-9a-fA-F]{24}$/.test(categoryId)) {
+      const catRes = await http(`/categories/slug/${encodeURIComponent(categoryId.trim().toLowerCase())}`)
+      categoryId = catRes.category?.id ?? catRes.category?._id ?? categoryId
+    }
+    const basePrice = Number(body.basePrice ?? body.mrp ?? body.price ?? 0)
+    const selling = Number(body.price ?? basePrice)
+    const discountPrice = body.discountPrice !== undefined
+      ? body.discountPrice
+      : (selling < basePrice ? selling : null)
+    const specifications = body.specifications ?? {
+      ...(body.specs && typeof body.specs === 'object' ? body.specs : {}),
+      ...(body.warranty ? { Warranty: body.warranty } : {}),
+    }
+    const res = await http('/products', {
+      method: 'POST',
+      body: {
+        name: body.name,
+        description: body.description,
+        brand: body.brand,
+        category: categoryId,
+        images: Array.isArray(body.images) ? body.images : (body.image ? [body.image] : []),
+        specifications,
+        basePrice,
+        discountPrice,
+        kind: body.kind === 'produce' ? 'produce' : 'product',
+        unit: body.unit || 'piece',
+      },
+    })
+    const created = res.product ?? res
+    let variants = Array.isArray(created.variants) ? created.variants : []
+    if (!variants.length && body.stock !== undefined) {
+      const catCode = String(body.category || 'ITEM').replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase()
+      const sku = `SHPZ-${catCode}-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 90 + 10)}`
+      const vRes = await http(`/products/${created.id ?? created._id}/variants`, {
+        method: 'POST',
+        body: {
+          sku,
+          attributes: { unit: body.unit || 'piece' },
+          price: basePrice,
+          discountPrice,
+          stockQuantity: Math.max(0, Math.floor(Number(body.stock) || 0)),
+        },
+      })
+      if (vRes.variant) variants = [vRes.variant]
+    }
     emitLiveChange('products')
-    return adaptProduct(res.product ?? res)
+    return adaptProduct({ ...created, variants })
   },
   update: async (id, body) => {
     if (USE_MOCK) return resource.update(id, body)

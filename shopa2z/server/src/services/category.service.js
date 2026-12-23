@@ -17,14 +17,23 @@ export async function listCategories(query = {}, includeInactive = false) {
     filter.$or = [{ name: re }, { description: re }, { slug: re }]
   }
 
-  const [items, total] = await Promise.all([
+  const [rawItems, total] = await Promise.all([
     Category.find(filter)
       .populate('parentCategory', 'name slug')
       .sort({ displayOrder: 1, name: 1 })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Category.countDocuments(filter),
   ])
+
+  const items = rawItems.map((c) => ({
+    ...c,
+    id: c._id.toString(),
+    parentCategory: c.parentCategory && typeof c.parentCategory === 'object' && c.parentCategory._id
+      ? { ...c.parentCategory, id: c.parentCategory._id.toString() }
+      : c.parentCategory,
+  }))
 
   return { items, pagination: paginatedMeta(total, page, limit) }
 }

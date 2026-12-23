@@ -7,6 +7,7 @@ import { env } from './config/environment.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { notFound } from './middleware/notFound.js'
 import { requestLogger } from './middleware/requestLogger.js'
+import { sanitizeInput } from './middleware/sanitizeInput.js'
 import apiV1Routes from './routes/index.js'
 import { UPLOADS_ROOT } from './services/storage.service.js'
 import { ApiError } from './utils/ApiError.js'
@@ -57,9 +58,10 @@ const limiter = rateLimit({
 })
 app.use(env.apiPrefix, limiter)
 
-// Body parsers
+// Body parsers & NoSQL/prototype-pollution input sanitizer
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ extended: true, limit: '1mb' }))
+app.use(sanitizeInput)
 
 // Serve local uploaded images safely (development storage driver)
 app.use(

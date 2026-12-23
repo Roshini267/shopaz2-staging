@@ -37,6 +37,7 @@ router.post(
 router.post(
   '/:id/accept',
   requireRole(ROLES.DELIVERY_PARTNER, ...ADMIN_ROLES),
+  requireActiveAccount,
   verifyCsrf,
   asyncHandler(async (req, res) => {
     const delivery = await deliveryService.transitionDeliveryStatus({
@@ -52,6 +53,7 @@ router.post(
 router.post(
   '/:id/pickup',
   requireRole(ROLES.DELIVERY_PARTNER, ...ADMIN_ROLES),
+  requireActiveAccount,
   verifyCsrf,
   asyncHandler(async (req, res) => {
     const delivery = await deliveryService.transitionDeliveryStatus({
@@ -67,6 +69,7 @@ router.post(
 router.patch(
   '/:id/status',
   requireRole(ROLES.DELIVERY_PARTNER, ...ADMIN_ROLES),
+  requireActiveAccount,
   verifyCsrf,
   asyncHandler(async (req, res) => {
     const delivery = await deliveryService.transitionDeliveryStatus({
@@ -82,6 +85,7 @@ router.patch(
 router.post(
   '/:id/otp',
   requireRole(ROLES.DELIVERY_PARTNER, ...ADMIN_ROLES),
+  requireActiveAccount,
   verifyCsrf,
   asyncHandler(async (req, res) => {
     const result = await deliveryService.generateDeliveryOtp({
@@ -95,6 +99,7 @@ router.post(
 router.post(
   '/:id/verify-otp',
   requireRole(ROLES.DELIVERY_PARTNER, ...ADMIN_ROLES),
+  requireActiveAccount,
   verifyCsrf,
   asyncHandler(async (req, res) => {
     const delivery = await deliveryService.verifyDeliveryOtp({

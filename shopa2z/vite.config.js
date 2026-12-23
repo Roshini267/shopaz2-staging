@@ -10,5 +10,19 @@ export default defineConfig({
     target: 'es2020',
     sourcemap: false,
     chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router')) {
+            return 'vendor-react'
+          }
+          if (id.includes('/axios/')) {
+            return 'vendor-http'
+          }
+          return undefined
+        },
+      },
+    },
   },
 })

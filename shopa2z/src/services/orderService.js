@@ -21,6 +21,15 @@ const share = (amount, parts) => {
   })
 }
 
+const PAYMENT_METHOD_TO_API = {
+  UPI: 'DEMO_UPI',
+  'Debit card': 'DEMO_CARD',
+  'Credit card': 'DEMO_CARD',
+  'Net banking': 'DEMO_NETBANKING',
+  Wallet: 'DEMO_WALLET',
+  COD: 'DEMO_COD',
+}
+
 export const orderService = {
   list: async (params) => {
     if (USE_MOCK) return resource.list(params)
@@ -40,13 +49,15 @@ export const orderService = {
   },
   remove: resource.remove,
 
-  place: async ({ user, lines, address, deliveryOption, couponId, method }) => {
+  place: async ({ user, lines, address, deliveryOption, couponId, method, idempotencyKey }) => {
     if (!USE_MOCK) {
+      const paymentMethod = PAYMENT_METHOD_TO_API[method] ?? (String(method || '').toUpperCase().startsWith('DEMO_') ? method.toUpperCase() : 'DEMO_UPI')
       const res = await http('/orders', {
         method: 'POST',
+        headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
         body: {
           deliveryAddress: address,
-          paymentMethod: method?.toUpperCase?.().startsWith('DEMO_') ? method : 'DEMO_UPI',
+          paymentMethod,
           items: lines.map((l) => ({
             productId: l.productId ?? l.id,
             variantId: l.variantId,

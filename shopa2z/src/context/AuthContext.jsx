@@ -7,6 +7,24 @@ const Ctx = createContext(null)
 const KEY = 'shopa2z:session'
 const stored = () => { try { return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) } catch { return null } }
 
+// Single-flight guard so React 19 StrictMode double-mounts never send two
+// concurrent /auth/refresh calls with the same cookie (which would trip reuse detection).
+let sessionRestorePromise = null
+
+function restoreLiveSession() {
+  if (!sessionRestorePromise) {
+    sessionRestorePromise = authService.me()
+      .catch(async (err) => {
+        if (err?.status === 401) {
+          return authService.refresh()
+        }
+        throw err
+      })
+      .finally(() => { sessionRestorePromise = null })
+  }
+  return sessionRestorePromise
+}
+
 export function AuthProvider({ children }) {
   // In demo mode the session can be read straight away, so there is no flash of "logged out".
   // In real API mode (USE_MOCK=false), auth lives strictly in httpOnly cookies — never localStorage/sessionStorage.
@@ -18,8 +36,13 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(USE_MOCK)
 
   useEffect(() => {
-    if (USE_MOCK) return
-    authService.me().then(setUser, () => setUser(null)).finally(() => setReady(true))
+    if (USE_MOCK) return undefined
+    let active = true
+    restoreLiveSession()
+      .then((u) => { if (active) setUser(u) })
+      .catch(() => { if (active) setUser(null) })
+      .finally(() => { if (active) setReady(true) })
+    return () => { active = false }
   }, [])
 
   // Pick up role or status changes made elsewhere in demo mode (e.g. an approved farmer application).

@@ -54,6 +54,9 @@ export async function connectDatabase() {
       serverSelectionTimeoutMS: env.mongo.serverSelectionTimeoutMS,
       connectTimeoutMS: env.mongo.connectTimeoutMS,
       socketTimeoutMS: env.mongo.socketTimeoutMS,
+      maxPoolSize: env.mongo.maxPoolSize,
+      minPoolSize: env.mongo.minPoolSize,
+      maxIdleTimeMS: env.mongo.maxIdleTimeMS,
     })
     return { connected: true }
   } catch (err) {

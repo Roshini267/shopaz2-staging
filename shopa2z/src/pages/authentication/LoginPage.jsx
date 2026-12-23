@@ -42,8 +42,12 @@ export default function LoginPage() {
         <ErrorNote>{f.formError}</ErrorNote>
         <Button type="submit" size="lg" full busy={f.busy}>Log in</Button>
       </form>
-      <div className="my-5 flex items-center gap-3 text-sm text-sub"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
-      <Button variant="outline" full onClick={() => setGoogle(true)}><Google />Continue with Google (demo)</Button>
+      {USE_MOCK && (
+        <>
+          <div className="my-5 flex items-center gap-3 text-sm text-sub"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
+          <Button variant="outline" full onClick={() => setGoogle(true)}><Google />Continue with Google (demo)</Button>
+        </>
+      )}
       <p className="mt-5 text-center">New to ShopA2Z? <Link to="/register" className="font-bold text-fresh hover:underline">Create account</Link></p>
       {USE_MOCK && (
         <details className="mt-5 rounded-xl border border-[#f0dc9b] bg-[#fff9e6] p-4" open>
@@ -52,10 +56,12 @@ export default function LoginPage() {
           <p className="mt-2.5 text-[13px] text-[#594000]">Pick a role to fill in the form, then press Log in. Demo login is for testing only and is not secure.</p>
         </details>
       )}
-      <Modal open={google} onClose={() => setGoogle(false)} title="Google login is not set up yet">
-        <DemoNote><ShieldAlert className="hidden" />This button needs a Google client ID and a backend. For now it can open the sample customer account.</DemoNote>
-        <div className="mt-5 flex justify-end gap-3"><Button variant="outline" onClick={() => setGoogle(false)}>Close</Button><Button onClick={() => { setGoogle(false); enter({ identifier: demoAccounts[0].email, password: DEMO_PASSWORD, remember: false }).catch((e) => toast.error(e.message)) }}>Use sample customer</Button></div>
-      </Modal>
+      {USE_MOCK && (
+        <Modal open={google} onClose={() => setGoogle(false)} title="Google login is not set up yet">
+          <DemoNote><ShieldAlert className="hidden" />This button needs a Google client ID and a backend. For now it can open the sample customer account.</DemoNote>
+          <div className="mt-5 flex justify-end gap-3"><Button variant="outline" onClick={() => setGoogle(false)}>Close</Button><Button onClick={() => { setGoogle(false); enter({ identifier: demoAccounts[0].email, password: DEMO_PASSWORD, remember: false }).catch((e) => toast.error(e.message)) }}>Use sample customer</Button></div>
+        </Modal>
+      )}
     </>
   )
 }

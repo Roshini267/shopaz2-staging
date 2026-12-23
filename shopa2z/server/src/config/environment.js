@@ -104,5 +104,8 @@ export const env = {
     serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 10000,
     socketTimeoutMS: 45000,
+    maxPoolSize: parseIntOr(process.env.MONGO_MAX_POOL_SIZE, 20),
+    minPoolSize: parseIntOr(process.env.MONGO_MIN_POOL_SIZE, 2),
+    maxIdleTimeMS: 30000,
   },
 }

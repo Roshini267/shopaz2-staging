@@ -34,6 +34,7 @@ function readCookie(name) {
 
 export const api = axios.create({
   baseURL: BASE,
+  timeout: 30000, // prevent indefinite hangs on stalled networks or cold starts
   withCredentials: true, // send/receive httpOnly auth cookies; never store tokens in localStorage
   headers: { 'Content-Type': 'application/json' },
 })
@@ -92,12 +93,12 @@ api.interceptors.response.use(
   },
 )
 
-export async function http(path, { method = 'GET', body, params } = {}) {
+export async function http(path, { method = 'GET', body, params, headers } = {}) {
   try {
     const cleanParams = Object.fromEntries(
       Object.entries(params ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== ''),
     )
-    const res = await api.request({ url: path, method, data: body, params: cleanParams })
+    const res = await api.request({ url: path, method, data: body, params: cleanParams, ...(headers ? { headers } : {}) })
     return res.data
   } catch (err) {
     if (!err.response) {

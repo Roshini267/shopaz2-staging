@@ -5,6 +5,7 @@ import { Checkbox, PasswordField, TextField } from '@/components/forms/Fields'
 import { useAuth } from '@/context/AuthContext'
 import { useForm } from '@/hooks/useForm'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { USE_MOCK } from '@/services/apiClient'
 import { email, password, phone, required } from '@/utils/validate'
 
 export default function RegisterPage() {
@@ -22,7 +23,7 @@ export default function RegisterPage() {
         <TextField label="Full name" autoComplete="name" {...f.field('name')} /><TextField label="Email" type="email" autoComplete="email" {...f.field('email')} /><TextField label="Mobile number" inputMode="numeric" maxLength={10} autoComplete="tel-national" {...f.field('phone')} />
         <PasswordField label="Password" autoComplete="new-password" hint="At least 8 characters with a letter and a number" {...f.field('password')} /><PasswordField label="Confirm password" autoComplete="new-password" {...f.field('confirm')} />
         <Checkbox label={<>I accept the <Link to="/terms" className="font-bold text-fresh underline">terms</Link> and <Link to="/privacy" className="font-bold text-fresh underline">privacy policy</Link></>} {...f.field('terms')} />
-        <DemoNote>Demo accounts stay in this browser. Do not use a password you use elsewhere.</DemoNote>
+        {USE_MOCK && <DemoNote>Demo accounts stay in this browser. Do not use a password you use elsewhere.</DemoNote>}
         <ErrorNote>{f.formError}</ErrorNote>
         <Button type="submit" size="lg" full busy={f.busy}>Register</Button>
       </form>

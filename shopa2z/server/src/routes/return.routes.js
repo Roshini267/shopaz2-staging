@@ -69,6 +69,7 @@ router.post(
 router.post(
   '/:id/pickup',
   requireRole(ROLES.DELIVERY_PARTNER, ...ADMIN_ROLES),
+  requireActiveAccount,
   verifyCsrf,
   asyncHandler(async (req, res) => {
     const returnRequest = await returnService.markReturnPickedUp({

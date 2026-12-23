@@ -48,11 +48,40 @@ function safeResolveUpload(filename) {
   return full
 }
 
+function hasValidImageMagicBytes(buffer, mimeType) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return false
+  if (mimeType === 'image/jpeg') {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
+  }
+  if (mimeType === 'image/png') {
+    return (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47 &&
+      buffer[4] === 0x0d &&
+      buffer[5] === 0x0a &&
+      buffer[6] === 0x1a &&
+      buffer[7] === 0x0a
+    )
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    )
+  }
+  return false
+}
+
 const localStorageDriver = {
   name: 'local',
   save(file) {
     const ext = MIME_EXT[file.mimetype]
     if (!ext) throw new ApiError(400, 'Unsupported image type')
+    if (!hasValidImageMagicBytes(file.buffer, file.mimetype)) {
+      throw new ApiError(400, 'File contents do not match the declared image format')
+    }
     const filename = `${Date.now()}-${crypto.randomBytes(12).toString('hex')}${ext}`
     const dest = safeResolveUpload(filename)
     fs.writeFileSync(dest, file.buffer)

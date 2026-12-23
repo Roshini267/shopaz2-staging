@@ -18,6 +18,22 @@ import { logAdminAction } from './audit.service.js'
 
 // ---------- Banners ----------
 
+function assertSafeUrl(value, fieldLabel, allowEmpty = false) {
+  const s = String(value ?? '').trim()
+  if (!s) {
+    if (allowEmpty) return ''
+    throw new ApiError(400, `${fieldLabel} is required`)
+  }
+  if (s.startsWith('/') && !s.startsWith('//')) return s
+  try {
+    const parsed = new URL(s)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return s
+  } catch {
+    // Fall through to error
+  }
+  throw new ApiError(400, `${fieldLabel} must be a relative path or an http/https URL`)
+}
+
 export async function listBanners(query = {}, activeOnly = false) {
   const filter = {}
   if (query.placement) filter.placement = query.placement
@@ -37,8 +53,8 @@ export async function createBanner(body, actor, req) {
   const banner = await Banner.create({
     title: String(body.title || '').trim(),
     description: String(body.description || '').trim(),
-    image: String(body.image || '').trim(),
-    targetUrl: String(body.targetUrl || '/').trim(),
+    image: assertSafeUrl(body.image, 'Banner image', true),
+    targetUrl: assertSafeUrl(body.targetUrl || '/', 'Target URL', false),
     placement: body.placement || 'HERO',
     startDate: body.startDate ? new Date(body.startDate) : null,
     endDate: body.endDate ? new Date(body.endDate) : null,
@@ -63,9 +79,11 @@ export async function updateBanner(id, body, actor, req) {
   if (!banner) throw new ApiError(404, 'Banner not found')
   const prev = banner.toJSON()
 
-  for (const k of ['title', 'description', 'image', 'targetUrl', 'placement', 'isActive']) {
+  for (const k of ['title', 'description', 'placement', 'isActive']) {
     if (body[k] !== undefined) banner[k] = body[k]
   }
+  if (body.image !== undefined) banner.image = assertSafeUrl(body.image, 'Banner image', true)
+  if (body.targetUrl !== undefined) banner.targetUrl = assertSafeUrl(body.targetUrl, 'Target URL', false)
   if (body.startDate !== undefined) banner.startDate = body.startDate ? new Date(body.startDate) : null
   if (body.endDate !== undefined) banner.endDate = body.endDate ? new Date(body.endDate) : null
   if (body.displayOrder !== undefined) banner.displayOrder = Number(body.displayOrder)

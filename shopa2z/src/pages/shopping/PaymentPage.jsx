@@ -26,6 +26,7 @@ export default function PaymentPage() {
   const go = useNavigate()
   const [method, setMethod] = useState(checkout?.method ?? 'UPI')
   const [done, setDone] = useState(false)
+  const [idempotencyKey] = useState(() => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`))
   const card = method.includes('card')
   const rules = {
     UPI: { upi: (v) => (/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(v) ? '' : 'Enter a UPI ID like name@demo') },
@@ -40,7 +41,13 @@ export default function PaymentPage() {
   const pay = async (v) => {
     await new Promise((r) => setTimeout(r, 900))
     if (v.fail) throw new Error('The demo payment was declined, as you asked. Untick the box to try again.')
-    const orders = await orderService.place({ user, lines: items.map(({ id, qty }) => ({ id, qty })), address, deliveryOption: checkout.deliveryOption, couponId: coupon?.id, method })
+    const lines = items.map((item) => ({
+      id: item.id,
+      productId: item.id,
+      variantId: item.variantId ?? item.variants?.[0]?.id ?? item.variants?.[0]?._id,
+      qty: item.qty,
+    }))
+    const orders = await orderService.place({ user, lines, address, deliveryOption: checkout.deliveryOption, couponId: coupon?.id, method, idempotencyKey })
     setDone(true)
     go('/order-success', { replace: true, state: { orders: orders.map((o) => o.id), total: totals.total } })
     if (checkout.fromCart) clear()

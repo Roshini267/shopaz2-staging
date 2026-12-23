@@ -9,6 +9,43 @@ import { recordInventoryLog } from './inventory.service.js'
 
 const isAdmin = (user) => Boolean(user && ADMIN_ROLES.includes(user.role))
 
+function shapeVariantLean(v) {
+  const availableStock = Math.max(0, (v.stockQuantity || 0) - (v.reservedQuantity || 0))
+  const effectivePrice = v.discountPrice !== null && v.discountPrice !== undefined
+    ? v.discountPrice
+    : v.price
+  const stockState = availableStock <= 0
+    ? 'OUT_OF_STOCK'
+    : availableStock <= (v.reorderPoint ?? 0)
+      ? 'LOW_STOCK'
+      : 'IN_STOCK'
+  const id = v._id.toString()
+  return {
+    ...v,
+    id,
+    availableStock,
+    effectivePrice,
+    stockState,
+  }
+}
+
+function shapeProductLean(p, variants) {
+  const id = p._id.toString()
+  const category = p.category && typeof p.category === 'object' && p.category._id
+    ? { ...p.category, id: p.category._id.toString() }
+    : p.category
+  const seller = p.seller && typeof p.seller === 'object' && p.seller._id
+    ? { ...p.seller, id: p.seller._id.toString() }
+    : p.seller
+  return {
+    ...p,
+    id,
+    category,
+    seller,
+    variants,
+  }
+}
+
 function assertProductOwner(product, actor) {
   if (isAdmin(actor)) return
   if (product.seller.toString() !== actor._id.toString()) {
@@ -90,23 +127,25 @@ export async function listProducts(query = {}, actor = null) {
       .populate('seller', 'fullName business')
       .sort(sort)
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Product.countDocuments(filter),
   ])
 
   const ids = products.map((p) => p._id)
-  const variants = await ProductVariant.find({ product: { $in: ids }, isActive: true })
+  const variants = ids.length
+    ? await ProductVariant.find({ product: { $in: ids }, isActive: true }).lean()
+    : []
   const byProduct = new Map()
   for (const v of variants) {
     const key = v.product.toString()
     if (!byProduct.has(key)) byProduct.set(key, [])
-    byProduct.get(key).push(v.toJSON())
+    byProduct.get(key).push(shapeVariantLean(v))
   }
 
-  const items = products.map((p) => ({
-    ...p.toJSON(),
-    variants: byProduct.get(p._id.toString()) || [],
-  }))
+  const items = products.map((p) =>
+    shapeProductLean(p, byProduct.get(p._id.toString()) || []),
+  )
 
   return { items, pagination: paginatedMeta(total, page, limit) }
 }
