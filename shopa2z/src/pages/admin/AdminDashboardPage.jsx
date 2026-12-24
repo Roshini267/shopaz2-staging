@@ -17,7 +17,7 @@ export default function AdminDashboardPage() {
   usePageTitle('Admin dashboard')
   const { user } = useAuth()
   const q = useQuery(async () => {
-    const [users, orders, products, apps, complaints] = await Promise.all([userService.list({ limit: 100 }), orderService.list({ limit: 100 }), productService.list({ limit: 100 }), partnerService.list(), complaintService.list()])
+    const [users, orders, products, apps, complaints] = await Promise.all([userService.list({ limit: 100 }), orderService.list({ limit: 100 }), productService.list({ limit: 100 }), partnerService.list(), complaintService.list({ scope: 'all' })])
     return { users, orders: orders.sort((a, b) => new Date(b.date) - new Date(a.date)), products, apps, complaints }
   }, [], ['users', 'orders', 'products', 'applications', 'complaints'])
   return (
@@ -26,10 +26,13 @@ export default function AdminDashboardPage() {
       <Async query={q} rows={4}>
         {({ users, orders, products, apps, complaints }) => {
           const role = (r) => users.filter((u) => u.role === r).length
-          const todo = [['Applications to review', apps.filter((a) => a.status === 'Pending').length, '/admin/verification', ShieldCheck], ['Products to approve', products.filter((p) => p.status === 'Pending').length, '/admin/products', Package], ['Open complaints', complaints.filter((c) => c.status !== 'Resolved').length, '/admin/complaints', MessageSquareWarning]]
+          const todo = [['Applications to review', apps.filter((a) => a.status === 'Pending').length, '/admin/verification', ShieldCheck], ['Products to approve', products.filter((p) => p.status === 'Pending').length, '/admin/products', Package], ['Open complaints', complaints.filter((c) => !['Resolved', 'Closed'].includes(c.status)).length, '/admin/complaints', MessageSquareWarning]]
           const days = salesByDay(orders, 30)
           const cats = Object.entries(countBy(products.filter((p) => p.status === 'Live'), (p) => categoryName(p.category))).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 7)
-          const feed = [...orders.map((o) => ({ at: o.history.at(-1).at, text: `Order ${o.id} ${o.history.at(-1).status.toLowerCase()}` })), ...apps.map((a) => ({ at: a.date, text: `${a.name} applied as a ${a.type}` })), ...complaints.map((c) => ({ at: c.date, text: `Complaint: ${c.subject}` }))].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 7)
+          const feed = [...orders.map((o) => {
+            const last = o.history?.at(-1)
+            return { at: last?.at ?? o.date, text: `Order ${o.orderNumber ?? o.id} ${(last?.status ?? o.status ?? 'updated').toLowerCase()}` }
+          }), ...apps.map((a) => ({ at: a.date, text: `${a.name} applied as a ${a.type}` })), ...complaints.map((c) => ({ at: c.date, text: `Complaint: ${c.subject}` }))].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 7)
           return (
             <div className="space-y-5">
               <div className="grid gap-3 md:grid-cols-3">{todo.map(([l, n, to, I]) => <Link key={l} to={to} className={`flex items-center gap-3 rounded-2xl px-5 py-4 font-bold ${n ? 'bg-gold hover:bg-[#ffd55e]' : 'border border-line bg-white text-sub'}`}><I className="size-6" /><span className="flex-1">{l}</span><span className="num text-2xl">{n}</span></Link>)}</div>
