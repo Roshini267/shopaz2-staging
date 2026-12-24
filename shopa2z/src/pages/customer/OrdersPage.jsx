@@ -17,7 +17,10 @@ import { date, inr, plural } from '@/utils/format'
 const groups = { All: () => true, Processing: (o) => ['Placed', 'Packed'].includes(o.status), Shipped: (o) => ['Shipped', 'Out for delivery'].includes(o.status), Delivered: (o) => o.status === 'Delivered', Cancelled: (o) => o.status === 'Cancelled' }
 
 export function OrderDetails({ order }) {
-  return <><MiniItems items={order.items} /><DetailList items={{ Order: order.id, Placed: date(order.date), 'Sold by': order.sellerName, Items: inr(order.subtotal), Delivery: order.delivery ? inr(order.delivery) : 'Free', ...(order.discount ? { Coupon: `− ${inr(order.discount)}` } : {}), Total: inr(order.total), Payment: `${order.payment.method}, ${order.payment.status} (demo)`, 'Deliver to': `${order.address.name}, ${order.address.line}, ${order.address.city} ${order.address.pincode}` }} /></>
+  const addr = order.address ?? {}
+  const pay = order.payment ?? {}
+  const isDemo = Boolean(order.isDemoPayment || String(pay.method || '').toUpperCase().startsWith('DEMO_'))
+  return <><MiniItems items={order.items ?? []} /><DetailList items={{ Order: order.orderNumber ?? order.id, Placed: date(order.date), 'Sold by': order.sellerName, Items: inr(order.subtotal), Delivery: order.delivery ? inr(order.delivery) : 'Free', ...(order.discount ? { Coupon: `− ${inr(order.discount)}` } : {}), Total: inr(order.total), Payment: `${pay.method ?? 'DEMO'}, ${pay.status ?? 'Pending'}${isDemo ? ' (demo)' : ''}`, 'Deliver to': `${addr.name ?? ''}, ${addr.line ?? ''}, ${addr.city ?? ''} ${addr.pincode ?? ''}` }} /></>
 }
 
 export default function OrdersPage() {
@@ -49,7 +52,7 @@ export default function OrdersPage() {
                 {list.map((o) => (
                   <li key={o.id} className="card p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3"><span className="text-sm text-sub"><b className="num text-ink">{o.id}</b> placed {date(o.date)}</span><Status value={o.status} /></div>
-                    <div className="flex flex-wrap items-center gap-4 pt-4"><div className="flex -space-x-3">{o.items.slice(0, 3).map((i) => <img key={i.productId} src={i.image} alt="" className="size-16 rounded-xl border border-line bg-white object-contain p-1" />)}</div><div className="min-w-0 flex-1"><p className="line-clamp-1 font-bold">{o.items.map((i) => i.name).join(', ')}</p><p className="text-sm text-sub">From {o.sellerName}</p></div><p className="num text-lg font-extrabold">{inr(o.total)}</p></div>
+                    <div className="flex flex-wrap items-center gap-4 pt-4"><div className="flex -space-x-3">{o.items.slice(0, 3).map((i, idx) => <img key={`${i.productId}-${i.variantId ?? idx}`} src={i.image} alt="" className="size-16 rounded-xl border border-line bg-white object-contain p-1" />)}</div><div className="min-w-0 flex-1"><p className="line-clamp-1 font-bold">{o.items.map((i) => i.name).join(', ')}</p><p className="text-sm text-sub">From {o.sellerName}</p></div><p className="num text-lg font-extrabold">{inr(o.total)}</p></div>
                     <div className="mt-4 flex flex-wrap gap-2">{o.status !== 'Cancelled' && <Button size="sm" to={`/orders/${o.id}/track`}>Track order</Button>}<Button size="sm" variant="outline" onClick={() => setView(o)}>Order details</Button>{['Delivered', 'Cancelled'].includes(o.status) && <Button size="sm" variant="outline" icon={RefreshCw} onClick={() => reorder(o)}>Reorder</Button>}{o.status === 'Delivered' && <Button size="sm" variant="ghost" to={`/returns?order=${o.id}`}>Return an item</Button>}{['Placed', 'Packed'].includes(o.status) && <Button size="sm" variant="ghost" onClick={() => setCancel(o)}>Cancel order</Button>}</div>
                   </li>
                 ))}

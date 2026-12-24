@@ -3,14 +3,28 @@ import { ApiError, USE_MOCK, call, http } from './apiClient'
 import { db, newId, now } from './mockDb'
 import { createResource } from './resource'
 
+const COMPLAINT_CATEGORY_MAP = {
+  'Product damage': 'PRODUCT',
+  'Late delivery': 'DELIVERY',
+  'Seller dispute': 'ORDER',
+  'Payment problem': 'PAYMENT',
+  Other: 'OTHER',
+}
+
 const adaptComplaint = (c) => ({
   ...c,
   id: c.id ?? c._id,
   ticketId: c.ticketNumber ?? c.id,
+  type: c.type ?? c.category ?? 'OTHER',
+  customerName: c.customerName ?? c.user?.fullName ?? 'Customer',
+  against: c.against ?? 'Seller',
+  orderId: c.orderId ?? (typeof c.order === 'object' ? (c.order?.orderNumber ?? c.order?._id) : c.order) ?? '',
+  details: c.details ?? c.message ?? '',
   date: c.createdAt ?? c.date,
-  message: c.message ?? '',
+  message: c.message ?? c.details ?? '',
+  images: Array.isArray(c.images) ? c.images : [],
   status: c.status === 'OPEN' ? 'Open' : c.status === 'IN_PROGRESS' ? 'In progress' : c.status === 'RESOLVED' ? 'Resolved' : c.status === 'CLOSED' ? 'Closed' : c.status,
-  remarks: c.adminRemarks ? [{ text: c.adminRemarks, at: c.resolvedAt ?? c.updatedAt }] : (c.remarks ?? []),
+  remarks: c.adminRemarks ? [{ by: 'ShopEZ Support', text: c.adminRemarks, at: c.resolvedAt ?? c.updatedAt }] : (Array.isArray(c.remarks) ? c.remarks : []),
 })
 
 const complaintsResource = createResource('complaints', 'CMP')
@@ -33,7 +47,7 @@ export const complaintService = {
     const res = await http('/complaints', {
       method: 'POST',
       body: {
-        category: body.category || 'OTHER',
+        category: COMPLAINT_CATEGORY_MAP[body.type] ?? body.category ?? 'OTHER',
         subject: body.subject,
         message: body.message ?? body.details ?? body.description,
         orderId: body.orderId || undefined,

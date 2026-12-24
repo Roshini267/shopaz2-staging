@@ -13,6 +13,7 @@ import { useForm } from '@/hooks/useForm'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useQuery } from '@/hooks/useQuery'
 import { authService, notificationService } from '@/services'
+import { USE_MOCK } from '@/services/apiClient'
 import { dateTime, date } from '@/utils/format'
 import { ROLES } from '@/utils/roles'
 import { email, password, phone, required } from '@/utils/validate'
@@ -85,7 +86,14 @@ function AccountSettings() {
     <div className="space-y-5">
       <Panel icon={Settings} title="Account settings"><div className="space-y-4"><Checkbox label="Order and delivery updates" value={prefs.orderAlerts} onChange={flip('orderAlerts')} /><Checkbox label="Offers and deals" value={prefs.offers} onChange={flip('offers')} /><Checkbox label="Price drops on my wishlist" value={prefs.priceDrops} onChange={flip('priceDrops')} /></div></Panel>
       <Panel icon={Settings} title="Change password">
-        <form noValidate onSubmit={f.submit(async (v) => { await authService.login({ identifier: user.email, password: v.current }).catch(() => { throw new Error('Your current password is not correct') }); await authService.resetPassword(user.email, v.password); f.reset(); toast.success('Password changed') })} className="grid gap-4 sm:grid-cols-2"><PasswordField label="Current password" autoComplete="current-password" {...f.field('current')} /><PasswordField label="New password" autoComplete="new-password" {...f.field('password')} /><div className="sm:col-span-2"><ErrorNote>{f.formError}</ErrorNote></div><div className="flex justify-end sm:col-span-2"><Button type="submit" busy={f.busy}>Change password</Button></div></form>
+        {USE_MOCK ? (
+          <form noValidate onSubmit={f.submit(async (v) => { await authService.login({ identifier: user.email, password: v.current }).catch(() => { throw new Error('Your current password is not correct') }); await authService.resetPassword(user.email, v.password); f.reset(); toast.success('Password changed') })} className="grid gap-4 sm:grid-cols-2"><PasswordField label="Current password" autoComplete="current-password" {...f.field('current')} /><PasswordField label="New password" autoComplete="new-password" {...f.field('password')} /><div className="sm:col-span-2"><ErrorNote>{f.formError}</ErrorNote></div><div className="flex justify-end sm:col-span-2"><Button type="submit" busy={f.busy}>Change password</Button></div></form>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-sub">Use the secure password reset flow to update your account password.</p>
+            <Button to="/forgot-password" variant="outline">Reset password</Button>
+          </div>
+        )}
       </Panel>
       <div className="card flex flex-wrap items-center justify-between gap-4 p-5"><p>Finished for now?</p><Button to="/logout" variant="outline" icon={LogOut}>Log out</Button></div>
     </div>
