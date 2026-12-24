@@ -3,6 +3,7 @@ import { ADMIN_ROLES, ROLES } from '../constants/roles.js'
 import { optionalAuth, requireActiveAccount, requireAuth, requireRole } from '../middleware/auth.js'
 import { verifyCsrf } from '../middleware/csrf.js'
 import * as productService from '../services/product.service.js'
+import * as reviewService from '../services/review.service.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
 const router = Router()
@@ -117,6 +118,35 @@ router.delete(
   asyncHandler(async (req, res) => {
     const result = await productService.deleteVariant(req.params.productId, req.params.variantId, req.user)
     res.status(200).json({ status: 'ok', ...result })
+  }),
+)
+
+// Product reviews sub-routes
+router.get(
+  '/:productId/reviews',
+  asyncHandler(async (req, res) => {
+    const data = await reviewService.listProductReviews(req.params.productId, req.query)
+    res.status(200).json({ status: 'ok', ...data })
+  }),
+)
+
+router.post(
+  '/:productId/reviews',
+  requireAuth,
+  verifyCsrf,
+  asyncHandler(async (req, res) => {
+    const data = await reviewService.createOrUpdateReview(req.params.productId, req.body, req.user)
+    res.status(201).json({ status: 'ok', ...data })
+  }),
+)
+
+router.delete(
+  '/:productId/reviews/:reviewId',
+  requireAuth,
+  verifyCsrf,
+  asyncHandler(async (req, res) => {
+    const data = await reviewService.deleteReview(req.params.productId, req.params.reviewId, req.user)
+    res.status(200).json({ status: 'ok', ...data })
   }),
 )
 

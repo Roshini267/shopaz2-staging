@@ -58,6 +58,7 @@ export const orderService = {
         body: {
           deliveryAddress: address,
           paymentMethod,
+          ...(couponId ? { couponCode: String(couponId).trim().toUpperCase() } : {}),
           items: lines.map((l) => ({
             productId: l.productId ?? l.id,
             variantId: l.variantId,

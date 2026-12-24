@@ -114,13 +114,13 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">{featured.map((p) => <ProductCard key={p.id} product={p} />)}</div>
         </section>
         <section>
-          <SectionTitle title="Why ShopA2Z?" />
+          <SectionTitle title="Why ShopEZ?" />
           <ul className="grid grid-cols-2 gap-y-7 sm:grid-cols-4 lg:grid-cols-8">{why.map(([I, a, b, c]) => <li key={a + b} className="flex flex-col items-center gap-2.5 border-line px-2 text-center text-[15px] leading-tight font-bold lg:border-l lg:first:border-0"><I className={`size-9 ${c}`} strokeWidth={1.7} /><span>{a}<br />{b}</span></li>)}</ul>
         </section>
         <section className="hero-bg relative overflow-hidden rounded-3xl text-white">
           <div className="grid items-center gap-x-8 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr_auto]">
-            <img src={img('app-phones')} alt="ShopA2Z on two phones" className="order-last w-full max-w-[380px] self-end justify-self-center [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_9%,#000_90%,transparent),linear-gradient(180deg,transparent,#000_8%)] md:order-first" />
-            <div className="px-6 pt-8 md:px-0 md:py-8"><h2 className="text-[28px] leading-tight sm:text-[34px]">Get the <span className="text-gold">ShopA2Z</span> App</h2><p className="mt-2 mb-5 max-w-md text-lg">Shop, buy from farmers, and plan travel and temple visits. All in one app.</p><StoreBadges /></div>
+            <img src={img('app-phones')} alt="ShopEZ on two phones" className="order-last w-full max-w-[380px] self-end justify-self-center [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_9%,#000_90%,transparent),linear-gradient(180deg,transparent,#000_8%)] md:order-first" />
+            <div className="px-6 pt-8 md:px-0 md:py-8"><h2 className="text-[28px] leading-tight sm:text-[34px]">Get the <span className="text-gold">ShopEZ</span> App</h2><p className="mt-2 mb-5 max-w-md text-lg">Shop, buy from farmers, and plan travel and temple visits. All in one app.</p><StoreBadges /></div>
             <Link to="/app" className="mr-12 hidden flex-col items-center gap-2 text-[15px] font-semibold lg:flex"><span className="rounded-xl bg-white p-3"><QRCodeSVG value={`${window.location.origin}/app`} size={104} fgColor="#0b241c" title="QR code for the app page" /></span>Scan to Open</Link>
           </div>
         </section>

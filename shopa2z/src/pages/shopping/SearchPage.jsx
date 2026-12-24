@@ -30,7 +30,7 @@ export default function SearchPage() {
     ...temples.filter((t) => hit(`${t.name} ${t.city} temple darshan`)).map((t) => ({ name: t.name, note: t.city, to: `/darshan/${t.id}` })),
   ] : []
   const others = [...sellers, ...places]
-  if (!q) return <div className="wrap py-8"><PageHead title="Search ShopA2Z" text="Type a product, farmer, shop or service in the search bar above." /><div className="space-y-8"><Chips icon={Clock} title="Recent searches" items={recent} onClear={clearRecent} /><Chips icon={TrendingUp} title="Popular searches" items={popular} /></div></div>
+  if (!q) return <div className="wrap py-8"><PageHead title="Search ShopEZ" text="Type a product, farmer, shop or service in the search bar above." /><div className="space-y-8"><Chips icon={Clock} title="Recent searches" items={recent} onClear={clearRecent} /><Chips icon={TrendingUp} title="Popular searches" items={popular} /></div></div>
   const none = !found.length && !cats.length && !others.length
   return (
     <div className="wrap py-8">

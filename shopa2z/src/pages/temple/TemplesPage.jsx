@@ -34,7 +34,7 @@ export default function TemplesPage() {
         <section><SectionTitle title="Pilgrimage Packages" to="/travel/hotels?view=packages&kind=pilgrimage" linkLabel="View All" /><ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{packages.filter((p) => p.kind === 'pilgrimage').map((p) => <PackageCard key={p.id} p={p} onAsk={() => setAsk(askPackage(p))} />)}</ul></section>
         <section><SectionTitle title="Stay Near the Temple" to="/travel/hotels" linkLabel="View All Stays" /><ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{hotels.filter((h) => ['Tirupati', 'Varanasi'].includes(h.city)).map((h) => <HotelCard key={h.id} h={h} onAsk={() => setAsk(askHotel(h))} />)}</ul></section>
         <section><SectionTitle title="Pooja Essentials" to="/shop?category=spiritual" linkLabel="View All" /><div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">{products.filter((p) => p.category === 'spiritual' && p.status === 'Live').slice(0, 4).map((p) => <ProductCard key={p.id} product={p} />)}</div></section>
-        <DemoNote>ShopA2Z is not a temple authority and does not sell darshan tickets. Packages and stays are samples.</DemoNote>
+        <DemoNote>ShopEZ is not a temple authority and does not sell darshan tickets. Packages and stays are samples.</DemoNote>
       </div>
       <EnquiryModal target={ask} onClose={() => setAsk(null)} dateLabel="Travel date" />
     </>

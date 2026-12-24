@@ -46,7 +46,7 @@ export default function ProductDetailPage() {
             <li className={line}><MapPin className="mt-0.5 size-5 shrink-0 text-fresh" /><span>Delivering to <b>{place.city} {place.pincode}</b> <LocationPicker className="font-bold text-fresh underline">Change</LocationPicker></span></li>
             <li className={line}><ShieldCheck className="mt-0.5 size-5 shrink-0 text-fresh" /><span><b>Warranty</b><span className="block text-sub">{p.warranty}</span></span></li>
             <li className={line}><RotateCcw className="mt-0.5 size-5 shrink-0 text-fresh" /><span><b>Easy returns</b><span className="block text-sub">Request a return within 7 days of delivery</span></span></li>
-            <li className={line}><Store className="mt-0.5 size-5 shrink-0 text-fresh" /><span>Sold by <Link to={`/shop?seller=${p.sellerId}`} className="font-bold text-fresh hover:underline">{p.sellerName}</Link><span className="flex items-center gap-1 text-sub"><BadgeCheck className="size-4 text-fresh" />Verified on ShopA2Z (demo)</span></span></li>
+            <li className={line}><Store className="mt-0.5 size-5 shrink-0 text-fresh" /><span>Sold by <Link to={`/shop?seller=${p.sellerId}`} className="font-bold text-fresh hover:underline">{p.sellerName}</Link><span className="flex items-center gap-1 text-sub"><BadgeCheck className="size-4 text-fresh" />Verified on ShopEZ (demo)</span></span></li>
           </ul>
         </div>
       </div>

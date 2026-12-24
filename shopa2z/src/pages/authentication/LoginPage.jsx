@@ -33,7 +33,7 @@ export default function LoginPage() {
   if (user && !f.busy) return <Navigate to={from ?? (user.role === 'customer' ? '/' : ROLES[user.role].home)} replace />
   return (
     <>
-      <h1 className="text-[28px]">Welcome to ShopA2Z</h1>
+      <h1 className="text-[28px]">Welcome to ShopEZ</h1>
       <p className="mt-1 mb-6 text-sub">{from ? 'Log in to continue.' : 'Log in to shop, sell and track your orders.'}</p>
       <form onSubmit={f.submit(enter)} noValidate className="space-y-4">
         <TextField label="Mobile number or email" autoComplete="username" autoFocus {...f.field('identifier')} />
@@ -48,7 +48,7 @@ export default function LoginPage() {
           <Button variant="outline" full onClick={() => setGoogle(true)}><Google />Continue with Google (demo)</Button>
         </>
       )}
-      <p className="mt-5 text-center">New to ShopA2Z? <Link to="/register" className="font-bold text-fresh hover:underline">Create account</Link></p>
+      <p className="mt-5 text-center">New to ShopEZ? <Link to="/register" className="font-bold text-fresh hover:underline">Create account</Link></p>
       {USE_MOCK && (
         <details className="mt-5 rounded-xl border border-[#f0dc9b] bg-[#fff9e6] p-4" open>
           <summary className="text-sm font-bold text-[#594000]">Try a demo account</summary>

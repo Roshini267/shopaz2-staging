@@ -18,12 +18,12 @@ export default function RewardsPage() {
   const q = useQuery(() => rewardService.list({ userId: user.id }).then((r) => r.sort((a, b) => new Date(b.date) - new Date(a.date))), [user.id], ['rewards'])
   const coupons = useQuery(() => couponService.list({ ownerId: user.id }), [user.id], ['coupons'])
   const points = (q.data ?? []).reduce((s, r) => s + r.points, 0)
-  const code = `A2Z-${user.name.split(' ')[0].toUpperCase()}-${user.phone.slice(-3)}`
+  const code = `EZ-${user.name.split(' ')[0].toUpperCase()}-${(user.phone || '000').slice(-3)}`
   const copy = async (text, what) => { try { await navigator.clipboard.writeText(text); toast.success(`${what} copied`) } catch { toast.error(`Copy did not work. ${what}: ${text}`) } }
   const redeem = async (o) => { setBusy(o.id); try { const c = await rewardService.redeem(user.id, o.id); toast.success(`Your coupon is ${c.id}`, { label: 'Use it', to: '/cart' }) } catch (e) { toast.error(e.message) } setBusy('') }
   return (
     <>
-      <DashHead title="ShopA2Z Rewards" text="Earn 1 point for every ₹100 you spend. Points arrive after delivery." />
+      <DashHead title="ShopEZ Rewards" text="Earn 1 point for every ₹100 you spend. Points arrive after delivery." />
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="hero-bg rounded-2xl p-6 text-white"><p className="text-white/80">Your points</p><p className="num mt-1 text-[54px] leading-none font-extrabold text-gold">{q.data ? points.toLocaleString('en-IN') : '–'}</p><p className="mt-3 flex items-center gap-2"><IndianRupee className="size-4" />Worth up to {inr(points * 0.5)} in coupons</p></section>
         <section className="card p-6"><h2 className="flex items-center gap-2 text-xl"><Share2 className="size-5 text-fresh" />Invite a friend</h2><p className="mt-1.5 text-sub">You both get 150 points after their first delivered order.</p><div className="mt-4 flex gap-2"><span className="field num font-extrabold tracking-wider">{code}</span><Button variant="outline" icon={Copy} onClick={() => copy(code, 'Referral code')}>Copy</Button></div><DemoNote className="mt-3">Referral tracking starts once the backend is connected.</DemoNote></section>

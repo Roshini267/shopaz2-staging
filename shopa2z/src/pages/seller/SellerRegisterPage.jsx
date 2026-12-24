@@ -18,7 +18,7 @@ export default function SellerRegisterPage() {
   const account = usePartnerAccount()
   const [sent, setSent] = useState(null)
   const f = useForm({ business: '', category: '', kind: 'Proprietorship', name: account.user?.name ?? '', phone: account.user?.phone ?? '', line: '', city: '', state: 'Andhra Pradesh', pincode: '', gstin: '', document: '', ...account.initial }, { business: required('your business name'), category: chosen('a main category'), name: required("the owner's name"), phone, line: required('the street address'), city: required('town or city'), pincode, gstin: (v) => (!v || /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/i.test(v) ? '' : 'A GSTIN has 15 characters. Leave it empty if you do not have one.'), ...account.rules })
-  if (account.user?.role === 'seller' && !sent) return <div className="wrap py-14"><EmptyState heading="h1" title="You are already a ShopA2Z seller" action={<Button to="/seller/dashboard">Go to my dashboard</Button>} /></div>
+  if (account.user?.role === 'seller' && !sent) return <div className="wrap py-14"><EmptyState heading="h1" title="You are already a ShopEZ seller" action={<Button to="/seller/dashboard">Go to my dashboard</Button>} /></div>
   const send = async (v) => {
     const u = await account.ensure(v)
     setSent(await partnerService.apply({ type: 'seller', userId: u.id, name: v.name, business: v.business, phone: v.phone, email: u.email, district: v.city, state: v.state, document: v.document, details: { Business: v.business, Type: v.kind, Category: shopCategories.find((c) => c.id === v.category)?.name, Address: `${v.line}, ${v.city} ${v.pincode}`, GSTIN: v.gstin || 'Not provided' } }))
@@ -26,7 +26,7 @@ export default function SellerRegisterPage() {
   }
   return (
     <>
-      <PageHero eyebrow="Sell on ShopA2Z" title="Your shop," accent="open to all of India." text="List your products, manage stock and follow sales from one dashboard." art="/assets/images/home/promo-stores.webp" />
+      <PageHero eyebrow="Sell on ShopEZ" title="Your shop," accent="open to all of India." text="List your products, manage stock and follow sales from one dashboard." art="/assets/images/home/promo-stores.webp" />
       <div className="wrap max-w-4xl py-9">
         {sent ? <ApplicationSent app={sent} what="seller" /> : (
           <><ul className="mb-7 grid gap-3 sm:grid-cols-3">{[[BadgeIndianRupee, 'Fee of 5% per sale (demo)'], [Truck, 'Delivery handled for you'], [ChartLine, 'Clear sales reports']].map(([I, t]) => <li key={t} className="flex items-center gap-3 rounded-xl bg-ivory p-4 font-bold"><I className="size-6 text-fresh" />{t}</li>)}</ul>

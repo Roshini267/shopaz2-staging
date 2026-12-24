@@ -3,20 +3,57 @@ import { ApiError, USE_MOCK, call, http } from './apiClient'
 import { db, newId, now } from './mockDb'
 import { createResource } from './resource'
 
+const adaptComplaint = (c) => ({
+  ...c,
+  id: c.id ?? c._id,
+  ticketId: c.ticketNumber ?? c.id,
+  date: c.createdAt ?? c.date,
+  message: c.message ?? '',
+  status: c.status === 'OPEN' ? 'Open' : c.status === 'IN_PROGRESS' ? 'In progress' : c.status === 'RESOLVED' ? 'Resolved' : c.status === 'CLOSED' ? 'Closed' : c.status,
+  remarks: c.adminRemarks ? [{ text: c.adminRemarks, at: c.resolvedAt ?? c.updatedAt }] : (c.remarks ?? []),
+})
+
 const complaintsResource = createResource('complaints', 'CMP')
 export const complaintService = {
-  list: async (params) => (USE_MOCK ? complaintsResource.list(params) : []),
+  list: async (params) => {
+    if (USE_MOCK) return complaintsResource.list(params)
+    const path = params?.scope === 'all' ? '/complaints' : '/complaints/my'
+    const res = await http(path, { params })
+    return unwrapList(res).map(adaptComplaint)
+  },
   get: async (id) => {
     if (USE_MOCK) return complaintsResource.get(id)
-    throw new ApiError('Complaints module is not enabled on this API build yet.', 501)
+    const res = await http('/complaints/my')
+    const hit = unwrapList(res).map(adaptComplaint).find((c) => c.id === id || c.ticketId === id)
+    if (!hit) throw new ApiError('Complaint not found', 404)
+    return hit
   },
   create: async (body) => {
     if (USE_MOCK) return complaintsResource.create({ date: now(), status: 'Open', remarks: [], images: [], ...body })
-    throw new ApiError('Complaints submission is not enabled on this API build yet.', 501)
+    const res = await http('/complaints', {
+      method: 'POST',
+      body: {
+        category: body.category || 'OTHER',
+        subject: body.subject,
+        message: body.message ?? body.details ?? body.description,
+        orderId: body.orderId || undefined,
+      },
+    })
+    emitLiveChange('complaints')
+    return adaptComplaint(res.complaint ?? res)
   },
   addRemark: async (id, remark, status) => {
     if (USE_MOCK) return call(() => db.update('complaints', id, (c) => ({ status: status ?? c.status, remarks: remark.text ? [...c.remarks, { ...remark, at: now() }] : c.remarks })), `/complaints/${id}/remarks`, { method: 'POST', body: { remark, status } })
-    throw new ApiError('Complaints module is not enabled on this API build yet.', 501)
+    const statusMap = { Open: 'OPEN', 'In progress': 'IN_PROGRESS', Resolved: 'RESOLVED', Closed: 'CLOSED' }
+    const res = await http(`/complaints/${id}`, {
+      method: 'PATCH',
+      body: {
+        ...(status ? { status: statusMap[status] ?? String(status).toUpperCase() } : {}),
+        ...(remark?.text ? { adminRemarks: remark.text } : {}),
+      },
+    })
+    emitLiveChange('complaints')
+    return adaptComplaint(res.complaint ?? res)
   },
 }
 

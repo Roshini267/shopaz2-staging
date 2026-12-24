@@ -9,7 +9,7 @@ export const faqs = [
   { topic: 'Returns & refunds', q: 'What about fresh produce?', a: 'Tell us within 24 hours of delivery and add a photo. Approved requests are refunded.' },
   { topic: 'Farmers', q: 'How do I start selling my produce?', a: 'Fill in the farmer registration form. Once our team approves it, your dashboard opens and you can add produce.' },
   { topic: 'Farmers', q: 'Are the market prices live?', a: 'No. They are sample prices that show how the page works. AGMARKNET and e-NAM connections are planned.' },
-  { topic: 'Farmers', q: 'Does ShopA2Z charge farmers a fee?', a: 'In this demo, produce sales carry no platform fee.' },
+  { topic: 'Farmers', q: 'Does ShopEZ charge farmers a fee?', a: 'In this demo, produce sales carry no platform fee.' },
   { topic: 'Sellers', q: 'How do I register my shop?', a: 'Choose Become a Seller, add your business details and submit them for verification.' },
   { topic: 'Sellers', q: 'Why is my new product not visible?', a: 'New products are checked by an admin first. The status changes to Live after approval.' },
   { topic: 'Travel & temples', q: 'Can I book darshan tickets here?', a: 'No. We share temple information and link you to the temple authority, which issues all tickets.' },

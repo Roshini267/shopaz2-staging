@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/common/Modal'
 import { useToast } from '@/context/ToastContext'
 import { footerGroups } from '@/data/navigation'
 import { enquiryService } from '@/services'
+import { USE_MOCK } from '@/services/apiClient'
 import { db } from '@/services/mockDb'
 import { email as emailRule } from '@/utils/validate'
 
@@ -51,12 +52,12 @@ export function Footer() {
         {footerGroups.map((g) => <nav key={g.title} aria-label={g.title}><h3 className="mb-3 text-base text-gold">{g.title}</h3><ul className="space-y-1">{g.links.map(([l, to]) => <li key={l}><Link to={to} className="inline-block py-1 text-[15px] text-white/80 hover:text-white hover:underline">{l}</Link></li>)}</ul></nav>)}
         <div>
           <h3 className="mb-3 text-base text-gold">Get in touch</h3>
-          <ul className="space-y-2.5 text-[15px] text-white/80"><li className="flex gap-2.5"><MapPin className="mt-1 size-4 shrink-0" />Kuppam, Andhra Pradesh</li><li className="flex gap-2.5"><Mail className="mt-1 size-4 shrink-0" />support@shopa2z.example</li><li className="flex gap-2.5"><Phone className="mt-1 size-4 shrink-0" />Phone line opens at launch</li></ul>
+          <ul className="space-y-2.5 text-[15px] text-white/80"><li className="flex gap-2.5"><MapPin className="mt-1 size-4 shrink-0" />Kuppam, Andhra Pradesh</li><li className="flex gap-2.5"><Mail className="mt-1 size-4 shrink-0" />support@shopez.example</li><li className="flex gap-2.5"><Phone className="mt-1 size-4 shrink-0" />Phone line opens at launch</li></ul>
           <div className="mt-4 flex gap-2">{Object.entries(social).map(([n, d]) => <button key={n} onClick={() => toast.success(`Our ${n} page goes live at launch`)} aria-label={n} className="grid size-10 place-items-center rounded-full bg-white/10 hover:bg-gold hover:text-forest"><svg viewBox="0 0 24 24" className="size-5" fill="currentColor" fillRule="evenodd" aria-hidden><path d={d} /></svg></button>)}</div>
         </div>
       </div>
-      <div className="border-t border-white/12"><div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 pb-24 text-sm text-white/70 lg:pb-5"><p>© {new Date().getFullYear()} ShopA2Z. Demo build: no real payments or bookings.</p><div className="flex flex-wrap gap-x-5 gap-y-1"><Link to="/privacy" className="py-1 hover:text-white">Privacy policy</Link><Link to="/terms" className="py-1 hover:text-white">Terms and conditions</Link><button onClick={() => setReset(true)} className="py-1 hover:text-white">Reset demo data</button></div></div></div>
-      <ConfirmDialog open={reset} onClose={() => setReset(false)} title="Reset demo data?" text="This clears your cart, orders, new listings and login in this browser, then brings back the original samples." confirm="Reset demo data" danger onConfirm={() => { db.reset(); window.location.assign('/') }} />
+      <div className="border-t border-white/12"><div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 pb-24 text-sm text-white/70 lg:pb-5"><p>© {new Date().getFullYear()} ShopEZ.{USE_MOCK ? ' Demo build: no real payments or bookings.' : ' All rights reserved.'}</p><div className="flex flex-wrap gap-x-5 gap-y-1"><Link to="/privacy" className="py-1 hover:text-white">Privacy policy</Link><Link to="/terms" className="py-1 hover:text-white">Terms and conditions</Link>{USE_MOCK && <button onClick={() => setReset(true)} className="py-1 hover:text-white">Reset demo data</button>}</div></div></div>
+      {USE_MOCK && <ConfirmDialog open={reset} onClose={() => setReset(false)} title="Reset demo data?" text="This clears your cart, orders, new listings and login in this browser, then brings back the original samples." confirm="Reset demo data" danger onConfirm={() => { db.reset(); window.location.assign('/') }} />}
     </footer>
   )
 }

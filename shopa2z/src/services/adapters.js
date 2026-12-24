@@ -1,6 +1,6 @@
 /**
  * Canonical API <-> Frontend UI shape adapters + lightweight live-query event bus.
- * Keeps every existing ShopA2Z page, card, table, and dashboard working without
+ * Keeps every existing ShopEZ page, card, table, and dashboard working without
  * any UI redesign when switching VITE_USE_MOCK=false.
  */
 const liveListeners = new Set()
