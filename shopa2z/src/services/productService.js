@@ -6,7 +6,7 @@ import { createResource } from './resource'
 
 const resource = createResource('products', 'PRD')
 
-export const searchText = (p) => `${p.name} ${p.brand} ${categoryName(p.category)} ${p.sellerName} ${p.variety ?? ''} ${p.sub ?? ''}`.toLowerCase()
+export const searchText = (p) => `${p.name ?? ''} ${p.brand ?? ''} ${categoryName(p.category) ?? ''} ${p.sellerName ?? ''} ${p.variety ?? ''} ${p.sub ?? ''} ${p.description ?? ''}`.toLowerCase()
 
 export const productService = {
   list: async (params) => {

@@ -16,7 +16,7 @@ const Chips = ({ icon: Icon, title, items, onClear }) => items.length > 0 && <se
 export default function SearchPage() {
   const [params] = useSearchParams()
   const q = (params.get('q') ?? '').trim()
-  const { products, recent, clearRecent } = useShop()
+  const { products, error, reload, recent, clearRecent } = useShop()
   usePageTitle(q ? `Results for "${q}"` : 'Search')
   const words = q.toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(es|s)$/, '') : w))
   const hit = (text) => words.every((w) => text.toLowerCase().includes(w))
@@ -37,7 +37,11 @@ export default function SearchPage() {
       <PageHead title={`Results for “${q}”`} crumbs={[{ label: 'Search' }]} />
       {cats.length > 0 && <section className="mb-7"><h2 className="mb-3 text-lg">Categories</h2><div className="flex flex-wrap gap-3">{cats.map((c) => <Link key={c.id} to={c.to ?? `/shop?category=${c.id}`} className="flex items-center gap-3 rounded-xl py-2 pr-5 pl-3 font-bold hover:shadow-lift" style={{ background: c.tint }}><img src={c.image} alt="" className="size-9 object-contain" />{c.name}</Link>)}</div></section>}
       {others.length > 0 && <section className="mb-7"><h2 className="mb-3 text-lg">Sellers, services and places</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{others.slice(0, 8).map((o) => <Link key={o.name} to={o.to} className="card flex items-center gap-3 p-3.5 hover:shadow-lift"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#e2f3e7] text-fresh"><Store className="size-5" /></span><span className="min-w-0"><b className="block truncate">{o.name}</b><span className="text-sm text-sub">{o.note}</span></span></Link>)}</div></section>}
-      {none ? <div className="space-y-8"><EmptyState icon={Search} title={`Nothing found for “${q}”`} text="Check the spelling or try a shorter word." action={<Button to="/categories">Browse categories</Button>} /><Chips icon={TrendingUp} title="Popular searches" items={popular} /></div> : found.length > 0 && <ProductBrowser products={found} />}
+      {none && error ? (
+        <EmptyState icon={Search} title="Could not load search results" text={error.message || 'Please check your connection and try again.'} action={<Button onClick={reload}>Retry</Button>} />
+      ) : none ? (
+        <div className="space-y-8"><EmptyState icon={Search} title={`Nothing found for “${q}”`} text="Check the spelling or try a shorter word." action={<Button to="/categories">Browse categories</Button>} /><Chips icon={TrendingUp} title="Popular searches" items={popular} /></div>
+      ) : found.length > 0 && <ProductBrowser products={found} />}
     </div>
   )
 }

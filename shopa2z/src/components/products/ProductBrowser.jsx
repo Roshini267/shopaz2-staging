@@ -32,17 +32,29 @@ export function ProductBrowser({ products, lockCategory, emptyText = 'Try removi
     if (!('page' in changes)) n.delete('page')
     setParams(n, { replace: true, preventScrollReset: true })
   }
-  const category = get('category'), min = get('min'), max = get('max'), rating = get('rating'), sort = sorts[get('sort')] ? get('sort') : 'popular', stock = get('stock'), seller = get('seller')
-  const inCategory = useMemo(() => products.filter((p) => (!category || p.category === category) && (!seller || p.sellerId === seller)), [products, category, seller])
-  const found = useMemo(() => inCategory.filter((p) => (!brands.length || brands.includes(p.brand)) && (!min || p.price >= +min) && (!max || p.price <= +max) && (!rating || p.rating >= +rating) && (!stock || p.stock > 0)).sort(sorters[sort]), [inCategory, params]) // eslint-disable-line react-hooks/exhaustive-deps
-  const brandList = Object.entries(inCategory.reduce((m, p) => ({ ...m, [p.brand]: (m[p.brand] ?? 0) + 1 }), {})).sort()
+  const category = get('category'), min = get('min'), max = get('max'), rating = get('rating'), discount = get('discount'), sort = sorts[get('sort')] ? get('sort') : 'popular', stock = get('stock'), seller = get('seller')
+  const uniqueProducts = useMemo(() => [...new Map(products.map((p) => [p.id, p])).values()], [products])
+  const inCategory = useMemo(() => uniqueProducts.filter((p) => (!category || p.category === category) && (!seller || p.sellerId === seller)), [uniqueProducts, category, seller])
+  const found = useMemo(() => {
+    const minN = min !== '' ? +min : null
+    const maxN = max !== '' ? +max : null
+    return inCategory
+      .filter((p) => (!brands.length || brands.includes(p.brand))
+        && (minN === null || p.price >= minN)
+        && (maxN === null || p.price <= maxN)
+        && (!rating || p.rating >= +rating)
+        && (!discount || discountOf(p) >= +discount)
+        && (!stock || p.stock > 0))
+      .sort(sorters[sort])
+  }, [inCategory, params]) // eslint-disable-line react-hooks/exhaustive-deps
+  const brandList = Object.entries(inCategory.reduce((m, p) => (p.brand ? { ...m, [p.brand]: (m[p.brand] ?? 0) + 1 } : m), {})).sort()
   const pages = Math.ceil(found.length / PER_PAGE)
   const page = Math.min(Math.max(1, +get('page') || 1), pages || 1)
-  const clear = () => update({ category: lockCategory ? category : '', brand: [], min: '', max: '', rating: '', stock: '', seller: '' })
+  const clear = () => update({ category: lockCategory ? category : '', brand: [], min: '', max: '', rating: '', discount: '', stock: '', seller: '' })
 
   const chips = [
-    category && !lockCategory && [categoryName(category), { category: '' }], seller && [products.find((p) => p.sellerId === seller)?.sellerName ?? 'Seller', { seller: '' }],
-    ...brands.map((b) => [b, { brand: brands.filter((x) => x !== b) }]), (min || max) && [`${min ? inr(min) : '₹0'} to ${max ? inr(max) : 'any'}`, { min: '', max: '' }], rating && [`${rating}★ and up`, { rating: '' }], stock && ['In stock', { stock: '' }],
+    category && !lockCategory && [categoryName(category), { category: '' }], seller && [uniqueProducts.find((p) => p.sellerId === seller)?.sellerName ?? 'Seller', { seller: '' }],
+    ...brands.map((b) => [b, { brand: brands.filter((x) => x !== b) }]), (min || max) && [`${min ? inr(min) : '₹0'} to ${max ? inr(max) : 'any'}`, { min: '', max: '' }], rating && [`${rating}★ and up`, { rating: '' }], discount && [`${discount}%+ off`, { discount: '' }], stock && ['In stock', { stock: '' }],
   ].filter(Boolean)
 
   const filters = (where) => (
@@ -50,9 +62,10 @@ export function ProductBrowser({ products, lockCategory, emptyText = 'Try removi
       {!lockCategory && <Group title="Category"><Row name={`${where}-cat`} label="All categories" checked={!category} onChange={() => update({ category: '', brand: [] })} />{shopCategories.map((c) => <Row key={c.id} name={`${where}-cat`} label={c.name} checked={category === c.id} onChange={() => update({ category: c.id, brand: [] })} />)}</Group>}
       <Group title="Price">
         {bands.map(([l, a, b]) => <Row key={l} name={`${where}-price`} label={l} checked={min === a && max === b} onChange={() => update({ min: a, max: b })} />)}
-        <form key={min + max} className="mt-2 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.target); update({ min: d.get('min'), max: d.get('max') }) }}><input name="min" type="number" min="0" defaultValue={min} placeholder="Min" aria-label="Minimum price" className="field !px-2.5 !py-2" /><input name="max" type="number" min="0" defaultValue={max} placeholder="Max" aria-label="Maximum price" className="field !px-2.5 !py-2" /><Button type="submit" size="sm" variant="outline">Go</Button></form>
+        <form key={min + max} className="mt-2 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.target); const lo = d.get('min'); const hi = d.get('max'); if (lo && hi && +lo > +hi) return update({ min: hi, max: lo }); update({ min: lo, max: hi }) }}><input name="min" type="number" min="0" defaultValue={min} placeholder="Min" aria-label="Minimum price" className="field !px-2.5 !py-2" /><input name="max" type="number" min="0" defaultValue={max} placeholder="Max" aria-label="Maximum price" className="field !px-2.5 !py-2" /><Button type="submit" size="sm" variant="outline">Go</Button></form>
       </Group>
       <Group title="Customer rating">{[4.5, 4, 3].map((r) => <Row key={r} name={`${where}-rating`} label={`${r}★ and up`} checked={+rating === r} onChange={() => update({ rating: r })} />)}</Group>
+      <Group title="Discount">{[50, 25, 10].map((d) => <Row key={d} name={`${where}-disc`} label={`${d}% off or more`} checked={+discount === d} onChange={() => update({ discount: d })} />)}</Group>
       {brandList.length > 1 && <Group title="Brand"><div className="max-h-56 overflow-y-auto">{brandList.map(([b, n]) => <Row key={b} type="checkbox" label={b} note={n} checked={brands.includes(b)} onChange={() => update({ brand: brands.includes(b) ? brands.filter((x) => x !== b) : [...brands, b] })} />)}</div></Group>}
       <Group title="Availability"><Row type="checkbox" label="In stock only" checked={!!stock} onChange={() => update({ stock: stock ? '' : '1' })} /></Group>
     </div>
