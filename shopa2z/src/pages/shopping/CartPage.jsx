@@ -13,16 +13,17 @@ import { FREE_DELIVERY_ABOVE, calcTotals } from '@/utils/pricing'
 
 export default function CartPage() {
   usePageTitle('Cart')
-  const { items, loading, setQty, remove, toggleWish, wished, blocked } = useShop()
-  const { coupons, coupon } = useCoupon(items)
+  const { items, loading, cartLoading, cartError, syncCart, setQty, remove, toggleWish, wished, blocked } = useShop()
+  const { coupons, coupon, loading: couponLoading, error: couponError } = useCoupon(items)
   const totals = calcTotals(items, coupon)
   const left = FREE_DELIVERY_ABOVE - totals.subtotal
-  if (loading) return <div className="wrap py-10"><Skeleton /></div>
+  if (loading || (cartLoading && !items.length)) return <div className="wrap py-10"><Skeleton /></div>
   if (!items.length) return <div className="wrap py-8"><PageHead title="Your Cart" /><EmptyState icon={ShoppingCart} title="Your cart is empty" text="Add something fresh, or see what is on offer today." action={<div className="flex flex-wrap justify-center gap-3"><Button to="/shop">Start shopping</Button><Button to="/deals" variant="outline">See today&apos;s deals</Button></div>} /></div>
   const act = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-sub hover:bg-mist hover:text-ink'
   return (
     <div className="wrap py-8">
       <PageHead title="Your Cart" text={plural(items.length, 'item')} />
+      {cartError && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#f5c2c7] bg-[#fdeeee] px-4 py-3 text-sm font-medium text-[#7d0d15]" role="alert"><span>{cartError}</span><Button size="sm" variant="outline" onClick={syncCart}>Retry sync</Button></div>}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div>
           <div className="card mb-4 p-4"><p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Truck className="size-5 text-fresh" />{left > 0 ? `Add ${inr(left)} more for free delivery` : 'You have free delivery'}</p><ProgressBar value={(totals.subtotal / FREE_DELIVERY_ABOVE) * 100} label="Progress to free delivery" /></div>
@@ -42,7 +43,7 @@ export default function CartPage() {
           </ul>
           <Button to="/shop" variant="ghost" className="mt-4">Continue Shopping</Button>
         </div>
-        <aside className="card space-y-5 p-5 lg:sticky lg:top-[142px]"><h2 className="text-xl">Price details</h2><CouponBox items={items} coupons={coupons} coupon={coupon} /><PriceLines totals={totals} coupon={coupon} />
+        <aside className="card space-y-5 p-5 lg:sticky lg:top-[142px]"><h2 className="text-xl">Price details</h2><CouponBox items={items} coupons={coupons} coupon={coupon} loading={couponLoading} loadError={couponError} /><PriceLines totals={totals} coupon={coupon} />
           {totals.savings + totals.discount > 0 && <p className="rounded-xl bg-[#e2f3e7] px-4 py-2.5 text-sm font-bold text-[#0d5a2a]">You save {inr(totals.savings + totals.discount)} on this order</p>}
           {blocked && <ErrorNote>Fix the items marked in red to continue.</ErrorNote>}
           {blocked ? <Button size="lg" full disabled>Proceed to Checkout</Button> : <Button to="/checkout" variant="gold" size="lg" full iconRight={ArrowRight}>Proceed to Checkout</Button>}

@@ -17,7 +17,7 @@ export const mainNav = [
   ] },
   { label: 'Deals', to: '/deals', icon: Flame, color: 'text-[#ff8b3d]' },
   { label: 'More', items: [
-    { label: 'Community buying', to: '/community', icon: Users }, { label: 'ShopA2Z Rewards', to: '/rewards', icon: Gift }, { label: 'Local services', to: '/local-services', icon: Wrench }, { label: 'Become a Seller', to: '/seller/register', icon: UserPlus }, { label: 'Track an order', to: '/orders', icon: MapPin }, { label: 'Help Centre', to: '/help', icon: CircleQuestionMark }, { label: 'About & Contact', to: '/about', icon: Info },
+    { label: 'Community buying', to: '/community', icon: Users }, { label: 'ShopEZ Rewards', to: '/rewards', icon: Gift }, { label: 'Local services', to: '/local-services', icon: Wrench }, { label: 'Become a Seller', to: '/seller/register', icon: UserPlus }, { label: 'Track an order', to: '/orders', icon: MapPin }, { label: 'Help Centre', to: '/help', icon: CircleQuestionMark }, { label: 'About & Contact', to: '/about', icon: Info },
   ] },
 ]
 
@@ -25,5 +25,5 @@ export const footerGroups = [
   { title: 'Shop', links: [['Fashion', '/shop?category=fashion'], ['Electronics', '/shop?category=electronics'], ['Fresh & Groceries', '/shop?category=fresh'], ['Home & Living', '/shop?category=home'], ['All categories', '/categories'], ["Today's deals", '/deals']] },
   { title: 'Farmers & Sellers', links: [['Farmer Marketplace', '/farmers'], ['Join as Farmer', '/farmer/register'], ['Market prices', '/market-prices'], ['Become a Seller', '/seller/register'], ['Local Stores', '/local-stores'], ['Community buying', '/community']] },
   { title: 'Travel & Temples', links: [['Travel & Booking', '/travel'], ['Bus, train and flight', '/travel/transport'], ['Hotels & packages', '/travel/hotels'], ['Temple & Spiritual', '/temples'], ['Darshan information', '/darshan']] },
-  { title: 'Customer Support', links: [['Help Centre', '/help'], ['Track an order', '/orders'], ['Returns & refunds', '/returns'], ['About ShopA2Z', '/about'], ['Contact us', '/about#contact'], ['ShopA2Z Rewards', '/rewards']] },
+  { title: 'Customer Support', links: [['Help Centre', '/help'], ['Track an order', '/orders'], ['Returns & refunds', '/returns'], ['About ShopEZ', '/about'], ['Contact us', '/about#contact'], ['ShopEZ Rewards', '/rewards']] },
 ]

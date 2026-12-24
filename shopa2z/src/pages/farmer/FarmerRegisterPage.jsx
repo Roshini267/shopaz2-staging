@@ -17,7 +17,7 @@ export default function FarmerRegisterPage() {
   const account = usePartnerAccount()
   const [sent, setSent] = useState(null)
   const f = useForm({ name: account.user?.name ?? '', phone: account.user?.phone ?? '', location: '', village: '', district: '', state: 'Andhra Pradesh', size: '', irrigation: 'Borewell', method: 'Conventional', produce: [], document: '', ...account.initial }, { name: required('your full name'), phone, location: required('a landmark or address'), village: required('your village'), district: required('your district'), size: positive('your farm size'), produce: chosen('at least one type of produce'), ...account.rules })
-  if (account.user?.role === 'farmer' && !sent) return <div className="wrap py-14"><EmptyState heading="h1" title="You are already a ShopA2Z farmer" text="Add your next harvest from your dashboard." action={<Button to="/farmer/add-produce">Add produce</Button>} /></div>
+  if (account.user?.role === 'farmer' && !sent) return <div className="wrap py-14"><EmptyState heading="h1" title="You are already a ShopEZ farmer" text="Add your next harvest from your dashboard." action={<Button to="/farmer/add-produce">Add produce</Button>} /></div>
   if (sent) return <div className="wrap py-12"><ApplicationSent app={sent} what="farmer" /></div>
   const send = async (v) => {
     const u = await account.ensure(v)

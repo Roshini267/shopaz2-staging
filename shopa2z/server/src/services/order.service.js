@@ -10,11 +10,13 @@ import {
 } from '../constants/commerce.js'
 import { ADMIN_ROLES, ROLES } from '../constants/roles.js'
 import { Cart } from '../models/Cart.js'
+import { Coupon } from '../models/Coupon.js'
 import { Order } from '../models/Order.js'
 import { Product } from '../models/Product.js'
 import { ProductVariant } from '../models/ProductVariant.js'
 import { ApiError } from '../utils/ApiError.js'
 import { ensureObjectId, paginatedMeta, parsePagination } from '../utils/slug.js'
+import { validateCoupon } from './coupon.service.js'
 import { fulfillReservedStock, releaseVariantSafe, reserveVariantStock } from './orderStockHelpers.js'
 
 const isAdmin = (user) => Boolean(user && ADMIN_ROLES.includes(user.role))
@@ -116,12 +118,54 @@ export async function placeOrder({ user, body = {}, idempotencyKeyHeader }) {
     sellerMap.get(sid).push(entry)
   }
 
+  // Authoritative server-side coupon validation & proportional seller split.
+  // Never trusts client discount, price, subtotal, or totalAmount fields.
+  const grandSubtotal = resolved.reduce((s, e) => s + e.unitPrice * e.quantity, 0)
+  const rawCouponCode = String(body.couponCode || '').trim().toUpperCase() || null
+  let verifiedCoupon = null
+  let totalDiscount = 0
+  let couponIncremented = false
+
+  if (rawCouponCode) {
+    const check = await validateCoupon(rawCouponCode, grandSubtotal)
+    verifiedCoupon = check.code
+    totalDiscount = check.discount
+  }
+
   const groupId = `GRP-${crypto.randomBytes(4).toString('hex').toUpperCase()}`
   const reserved = [] // rollback stack
   const createdOrders = []
 
   try {
-    for (const [sellerId, entries] of sellerMap.entries()) {
+    if (verifiedCoupon) {
+      const incRes = await Coupon.findOneAndUpdate(
+        {
+          code: verifiedCoupon,
+          isActive: true,
+          $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
+          $and: [
+            {
+              $or: [
+                { usageLimit: null },
+                { $expr: { $lt: ['$usedCount', '$usageLimit'] } },
+              ],
+            },
+          ],
+        },
+        { $inc: { usedCount: 1 } },
+        { returnDocument: 'after' },
+      )
+      if (!incRes) {
+        throw new ApiError(409, 'Coupon is no longer available or usage limit has been reached')
+      }
+      couponIncremented = true
+    }
+
+    const sellerEntries = [...sellerMap.entries()]
+    let remainingDiscount = totalDiscount
+
+    for (let idx = 0; idx < sellerEntries.length; idx++) {
+      const [sellerId, entries] = sellerEntries[idx]
       const orderNumber = makeOrderNumber()
       for (const e of entries) {
         const ok = await reserveVariantStock({
@@ -153,8 +197,13 @@ export async function placeOrder({ user, body = {}, idempotencyKeyHeader }) {
       }))
       const subtotal = items.reduce((s, i) => s + i.lineTotal, 0)
       const deliveryCharge = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_CHARGE
-      const discount = 0
-      const totalAmount = subtotal - discount + deliveryCharge
+      const isLast = idx === sellerEntries.length - 1
+      const rawShare = grandSubtotal > 0
+        ? (isLast ? remainingDiscount : Math.round((totalDiscount * subtotal) / grandSubtotal))
+        : 0
+      const discount = Math.min(subtotal, Math.max(0, Number(rawShare.toFixed(2))))
+      remainingDiscount = Number(Math.max(0, remainingDiscount - discount).toFixed(2))
+      const totalAmount = Number(Math.max(0, subtotal - discount + deliveryCharge).toFixed(2))
 
       const order = await Order.create({
         orderNumber,
@@ -173,7 +222,7 @@ export async function placeOrder({ user, body = {}, idempotencyKeyHeader }) {
         paymentRef: `DEMO-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
         isDemoPayment: true,
         orderStatus: ORDER_STATUS.PENDING,
-        statusHistory: [{ status: ORDER_STATUS.PENDING, by: user._id, note: 'Order placed (demo payment)' }],
+        statusHistory: [{ status: ORDER_STATUS.PENDING, by: user._id, note: verifiedCoupon ? `Order placed (demo payment, coupon ${verifiedCoupon})` : 'Order placed (demo payment)' }],
       })
       createdOrders.push(order)
     }
@@ -184,7 +233,10 @@ export async function placeOrder({ user, body = {}, idempotencyKeyHeader }) {
 
     return { orders: createdOrders.map((o) => o.toJSON()), idempotentReplay: false }
   } catch (err) {
-    // Compensating rollback for any reserved stock before rethrowing
+    // Compensating rollback for coupon usage and reserved stock before rethrowing
+    if (couponIncremented && verifiedCoupon) {
+      await Coupon.updateOne({ code: verifiedCoupon, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } }).catch(() => {})
+    }
     for (const r of reserved.reverse()) {
       await releaseVariantSafe({
         variantId: r.variantId,

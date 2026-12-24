@@ -25,7 +25,7 @@ export default function CategoriesPage() {
             {c.popular && <div className="relative z-[2] mt-3 flex max-w-[62%] flex-wrap gap-1.5">{c.popular.map((p) => <Link key={p} to={`/search?q=${encodeURIComponent(p)}`} className="rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold hover:bg-white">{p}</Link>)}</div>}
           </article>
         ))}
-        <article className="hero-bg flex flex-col justify-between rounded-2xl p-5 text-white"><div><h2 className="text-xl">More on ShopA2Z</h2><p className="mt-1 text-sm text-white/80">Group buying, rewards and today&apos;s deals</p></div><div className="mt-4 flex flex-wrap gap-2"><Button to="/community" size="sm" variant="gold">Group buy</Button><Button to="/rewards" size="sm" variant="light">Rewards</Button><Button to="/deals" size="sm" variant="light">Deals</Button></div></article>
+        <article className="hero-bg flex flex-col justify-between rounded-2xl p-5 text-white"><div><h2 className="text-xl">More on ShopEZ</h2><p className="mt-1 text-sm text-white/80">Group buying, rewards and today&apos;s deals</p></div><div className="mt-4 flex flex-wrap gap-2"><Button to="/community" size="sm" variant="gold">Group buy</Button><Button to="/rewards" size="sm" variant="light">Rewards</Button><Button to="/deals" size="sm" variant="light">Deals</Button></div></article>
       </div>
     </div>
   )

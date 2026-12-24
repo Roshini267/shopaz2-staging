@@ -23,7 +23,7 @@ const Row = ({ type = 'radio', label, note, ...p }) => <label className="flex cu
 export function ProductBrowser({ products, lockCategory, emptyText = 'Try removing a filter.' }) {
   const [params, setParams] = useSearchParams()
   const [sheet, setSheet] = useState(false)
-  const { loading } = useShop()
+  const { loading, error, reload } = useShop()
   const get = (k) => params.get(k) ?? ''
   const brands = params.getAll('brand')
   const update = (changes) => {
@@ -58,6 +58,16 @@ export function ProductBrowser({ products, lockCategory, emptyText = 'Try removi
     </div>
   )
   if (loading) return <Skeleton rows={4} />
+  if (error && !products.length) {
+    return (
+      <EmptyState
+        icon={SearchX}
+        title="Could not load products"
+        text={error.message || 'We could not reach the product catalogue right now. Please try again.'}
+        action={<Button onClick={reload}>Retry</Button>}
+      />
+    )
+  }
   return (
     <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
       <aside className="card hidden self-start p-5 lg:block" aria-label="Filters">{filters('side')}</aside>

@@ -16,7 +16,7 @@ export default function LogoutPage() {
   return (
     <div className="py-4 text-center">
       <span className="mx-auto mb-5 grid size-20 place-items-center rounded-full bg-[#fff2cc] text-[#8a6100]"><LogOut className="size-9" /></span>
-      <h1 className="text-[28px]">Log out of ShopA2Z?</h1><p className="mt-2 text-sub">You are logged in as {user.name}. Your cart stays saved on this device.</p>
+      <h1 className="text-[28px]">Log out of ShopEZ?</h1><p className="mt-2 text-sub">You are logged in as {user.name}. Your cart stays saved on this device.</p>
       <div className="mt-7 space-y-3"><Button size="lg" full busy={busy} onClick={async () => { setBusy(true); try { await logout(); toast.success('You are logged out') } finally { setBusy(false) } }}>Log out</Button><Button variant="outline" full onClick={() => go(-1)}>Stay logged in</Button></div>
     </div>
   )

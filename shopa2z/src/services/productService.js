@@ -149,11 +149,36 @@ export const productService = {
     return res
   },
   listReviews: async (productId) => {
-    if (!USE_MOCK) return []
+    if (!USE_MOCK) {
+      const res = await http(`/products/${productId}/reviews`)
+      return unwrapList(res).map((r) => ({
+        ...r,
+        id: r.id ?? r._id,
+        name: r.userName ?? r.name ?? 'ShopEZ Customer',
+        date: r.createdAt ?? r.date,
+        text: r.comment ?? r.text ?? '',
+      }))
+    }
     return call(() => db.all('reviews').filter((r) => r.productId === productId || (r.productId === '*' && (db.find('products', productId)?.reviews ?? 0) > 0)), `/products/${productId}/reviews`)
   },
   addReview: async (productId, body) => {
-    if (!USE_MOCK) throw new ApiError('Product reviews API is not enabled in this build yet.', 501)
+    if (!USE_MOCK) {
+      const res = await http(`/products/${productId}/reviews`, {
+        method: 'POST',
+        body: {
+          rating: Number(body.rating),
+          title: body.title ?? '',
+          comment: body.comment ?? body.text ?? '',
+        },
+      })
+      emitLiveChange('products')
+      return {
+        ...res.review,
+        name: res.review?.userName ?? body.name ?? 'ShopEZ Customer',
+        date: res.review?.createdAt,
+        text: res.review?.comment ?? '',
+      }
+    }
     return call(() => {
       db.update('products', productId, (p) => ({ rating: Number(((p.rating * p.reviews + body.rating) / (p.reviews + 1)).toFixed(1)), reviews: p.reviews + 1 }))
       return db.insert('reviews', { id: `REV-${Date.now()}`, productId, date: now(), ...body })

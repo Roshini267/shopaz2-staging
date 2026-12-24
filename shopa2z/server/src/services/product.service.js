@@ -68,6 +68,7 @@ const SORT_MAP = {
   newest: { createdAt: -1 },
   price_asc: { basePrice: 1 },
   price_desc: { basePrice: -1 },
+  rating_desc: { rating: -1, reviewsCount: -1 },
   popular: { popularity: -1, rating: -1 },
 }
 
@@ -103,15 +104,33 @@ export async function listProducts(query = {}, actor = null) {
     filter.brand = new RegExp(`^${escapeRegex(query.brand.trim())}$`, 'i')
   }
 
+  if (query.kind && ['product', 'produce'].includes(String(query.kind).toLowerCase())) {
+    filter.kind = String(query.kind).toLowerCase()
+  }
+
   if (query.minPrice !== undefined || query.maxPrice !== undefined) {
-    filter.basePrice = {}
-    if (query.minPrice !== '' && query.minPrice !== undefined) {
-      filter.basePrice.$gte = Number(query.minPrice)
+    const min = query.minPrice !== '' && query.minPrice !== undefined ? Number(query.minPrice) : null
+    const max = query.maxPrice !== '' && query.maxPrice !== undefined ? Number(query.maxPrice) : null
+    if (min !== null && (!Number.isFinite(min) || min < 0)) {
+      throw new ApiError(400, 'minPrice must be a valid non-negative number')
     }
-    if (query.maxPrice !== '' && query.maxPrice !== undefined) {
-      filter.basePrice.$lte = Number(query.maxPrice)
+    if (max !== null && (!Number.isFinite(max) || max < 0)) {
+      throw new ApiError(400, 'maxPrice must be a valid non-negative number')
     }
-    if (!Object.keys(filter.basePrice).length) delete filter.basePrice
+    const priceCond = {}
+    if (min !== null) priceCond.$gte = min
+    if (max !== null) priceCond.$lte = max
+    if (Object.keys(priceCond).length) {
+      filter.$and = [
+        ...(filter.$and || []),
+        {
+          $or: [
+            { discountPrice: priceCond },
+            { discountPrice: null, basePrice: priceCond },
+          ],
+        },
+      ]
+    }
   }
 
   if (query.search) {

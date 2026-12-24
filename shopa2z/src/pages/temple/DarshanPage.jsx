@@ -34,7 +34,7 @@ export default function DarshanPage() {
         <aside className="space-y-5 lg:sticky lg:top-[142px]">
           <section className="hero-bg rounded-2xl p-6 text-white"><ShieldCheck className="size-9 text-gold" /><h2 className="mt-3 text-xl">{t.officialUrl ? 'Book on the official site' : 'Official link not added yet'}</h2><p className="mt-2 text-white/85">{t.officialUrl ? 'Tickets and passes are issued only by:' : 'We have not confirmed the booking address for this temple, so we do not show a link. It is managed by:'}</p><p className="mt-1 font-bold">{t.authority}</p>{t.officialUrl && <><Button href={t.officialUrl} variant="gold" size="lg" full icon={ExternalLink} className="mt-5">Open official site</Button><p className="mt-3 text-sm break-all text-white/75">{new URL(t.officialUrl).host}</p></>}</section>
           <Box icon={CalendarX2} title="Availability"><p>Live darshan slots are not shown here, because no authorised feed is connected. Please check the official site.</p></Box>
-          <p className="flex gap-2.5 rounded-2xl bg-[#fdeeee] p-4 text-sm text-[#7d0d15]"><Landmark className="mt-0.5 size-5 shrink-0" />ShopA2Z does not sell or confirm temple tickets. Be careful with anyone who offers them outside the official channel.</p>
+          <p className="flex gap-2.5 rounded-2xl bg-[#fdeeee] p-4 text-sm text-[#7d0d15]"><Landmark className="mt-0.5 size-5 shrink-0" />ShopEZ does not sell or confirm temple tickets. Be careful with anyone who offers them outside the official channel.</p>
         </aside>
       </div>
       <EnquiryModal target={ask} onClose={() => setAsk(null)} dateLabel="Travel date" />
